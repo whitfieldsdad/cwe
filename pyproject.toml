@@ -1,25 +1,29 @@
-[tool.poetry]
+[project]
 name = "cwe"
 version = "1.0.1"
 description = "MITRE Common Weakness Enumeration (CWE)"
-authors = ["Tyler Fisher <tylerfisher@tylerfisher.ca>"]
+authors = [
+    {name = "Tyler Fisher", email = "tylerfisher@tylerfisher.ca"}
+]
 readme = "README.md"
+requires-python = ">=3.11"
 
-[tool.poetry.dependencies]
-python = "^3.11"
-requests = "^2.32.3"
-dacite = "^1.8.1"
-click = "^8.1.8"
-polars = "^2.1.0"
+# This is a library: declare the oldest versions known to work and no upper
+# bounds, so that downstream projects are free to resolve whatever they need.
+dependencies = [
+    "click>=8.0",
+    "dacite>=1.8",
+    "requests>=2.28",
+]
 
-[tool.poetry.scripts]
+[project.scripts]
 tool = "cwe.cli:main"
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
 
 [dependency-groups]
 dev = [
-    "pytest (>=9.2.0,<10.0.0)"
+    "pytest>=8.0",
 ]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
