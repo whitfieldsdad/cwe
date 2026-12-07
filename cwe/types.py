@@ -18,67 +18,6 @@ OBSOLETE = 'Obsolete'
 
 
 @dataclass()
-class WeaknessCatalog:
-    name: str
-    version: str
-    date: datetime.date
-    weaknesses: List[Weakness]
-    groupings: List[Grouping]
-    views: List[View]
-    external_references: List[ExternalReference]
-
-    def iter_weaknesses(
-            self,
-            weakness_ids: Optional[Iterable[str]] = None,
-            confidentiality_impact: Optional[bool] = None, 
-            integrity_impact: Optional[bool] = None, 
-            availability_impact: Optional[bool] = None) -> Iterator[Weakness]:
-
-        for w in self.weaknesses:
-            if weakness_ids is not None and f'CWE-{w.id}' not in weakness_ids:
-                continue
-
-            if confidentiality_impact is not None and confidentiality_impact != w.confidentiality_impact:
-                continue
-            
-            if integrity_impact is not None and integrity_impact != w.integrity_impact:
-                continue
-            
-            if availability_impact is not None and availability_impact != w.availability_impact:
-                continue
-
-            yield w
-
-    def iter_groupings(self) -> Iterator[Grouping]:
-        for g in self.groupings:
-            yield g
-
-    def iter_views(self) -> Iterator[View]:
-        for v in self.views:
-            yield v
-
-    def iter_external_references(self) -> Iterator[ExternalReference]:
-        for ref in self.external_references:
-            yield ref
-
-    def get_map_of_weaknesses_to_capec_techniques(self) -> dict:
-        m = {}
-        for w in self.weaknesses:
-            weakness_id = f'CWE-{w.id}'
-            technique_ids = [f'CAPEC-{t}' for t in w.related_attack_patterns]
-            m[weakness_id] = technique_ids
-        return m
-
-    def get_map_of_weaknesses_to_cve_vulnerabilities(self) -> dict:
-        m = {}
-        for w in self.weaknesses:
-            weakness_id = f'CWE-{w.id}'
-            cve_ids = [f'CVE-{cve}' for cve in w.related_cve_ids]
-            m[weakness_id] = cve_ids
-        return m
-
-
-@dataclass()
 class ExternalReference:
     id: str
     name: str
@@ -170,92 +109,6 @@ class DetectionMethod:
     description: Optional[str]
     effectiveness: Optional[str]
     effectiveness_notes: Optional[str]
-
-
-@dataclass()
-class Weakness:
-    id: str
-    name: str
-    abstraction: str
-    structure: str
-    status: str
-    description: str
-    extended_description: Optional[str]
-    diagram: Optional[str]
-    affected_resources: List[str]
-    alternate_terms: List[AlternateTerm]
-    applicable_platforms: List[PlatformReference]
-    background_details: List[str]
-    common_consequences: List[Consequence]
-    contribution_history: List[Contribution]
-    demonstrative_examples: List[DemonstrativeExample]
-    detection_methods: List[DetectionMethod]
-    dimensions: List[Dimension]
-    functional_areas: List[str]
-    likelihood_of_exploitation: Optional[str]
-    mapping_notes: Optional[MappingNotes]
-    modes_of_introduction: List[ModeOfIntroduction]
-    modification_history: List[Modification]
-    notes: List[Note]
-    observed_examples: List[ObservedExample]
-    potential_mitigations: List[Mitigation]
-    previous_entry_names: List[PreviousEntryName]
-    references: List[ExternalReferenceCitation]
-    related_attack_patterns: List[str]
-    related_weaknesses: List[WeaknessReference]
-    submission_history: List[Submission]
-    taxonomy_mappings: List[TaxonomyMapping]
-    technical_nuance: Optional[str]
-    weakness_ordinalities: List[WeaknessOrdinality]
-
-    @property
-    def cwe_id(self) -> str:
-        return f'CWE-{self.id}'
-
-    @property
-    def impact_scope(self) -> List[str]:
-        return sorted(set(itertools.chain.from_iterable(c.scope for c in self.common_consequences)))
-
-    @property
-    def confidentiality_impact(self) -> bool:
-        return self.has_confidentiality_impact()
-
-    @property
-    def integrity_impact(self) -> bool:
-        return self.has_integrity_impact()
-
-    @property
-    def availability_impact(self) -> bool:
-        return self.has_availability_impact()
-
-    def has_confidentiality_impact(self) -> bool:
-        return any(c.confidentiality_impact for c in self.common_consequences)
-
-    def has_integrity_impact(self) -> bool:
-        return any(c.integrity_impact for c in self.common_consequences)
-
-    def has_availability_impact(self) -> bool:
-        return any(c.availability_impact for c in self.common_consequences)
-
-    @property
-    def can_precede(self) -> List[str]:
-        return [r.cwe_id for r in self.related_weaknesses if r.is_can_precede_reference()]
-
-    @property
-    def child_of(self) -> List[str]:
-        return [r.cwe_id for r in self.related_weaknesses if r.is_child_of_reference()]
-
-    @property
-    def external_reference_ids(self) -> List[str]:
-        return [r.external_reference_id for r in self.references]
-
-    @property
-    def related_cwe_ids(self) -> List[str]:
-        return sorted({r.cwe_id for r in self.related_weaknesses})
-
-    @property
-    def related_cve_ids(self) -> List[str]:
-        return sorted({o.reference for o in self.observed_examples if o.is_cve_id()})
 
 
 @dataclass()
@@ -420,6 +273,92 @@ class Note:
 
 
 @dataclass()
+class Weakness:
+    id: str
+    name: str
+    abstraction: str
+    structure: str
+    status: str
+    description: str
+    extended_description: Optional[str]
+    diagram: Optional[str]
+    affected_resources: List[str]
+    alternate_terms: List[AlternateTerm]
+    applicable_platforms: List[PlatformReference]
+    background_details: List[str]
+    common_consequences: List[Consequence]
+    contribution_history: List[Contribution]
+    demonstrative_examples: List[DemonstrativeExample]
+    detection_methods: List[DetectionMethod]
+    dimensions: List[Dimension]
+    functional_areas: List[str]
+    likelihood_of_exploitation: Optional[str]
+    mapping_notes: Optional[MappingNotes]
+    modes_of_introduction: List[ModeOfIntroduction]
+    modification_history: List[Modification]
+    notes: List[Note]
+    observed_examples: List[ObservedExample]
+    potential_mitigations: List[Mitigation]
+    previous_entry_names: List[PreviousEntryName]
+    references: List[ExternalReferenceCitation]
+    related_attack_patterns: List[str]
+    related_weaknesses: List[WeaknessReference]
+    submission_history: List[Submission]
+    taxonomy_mappings: List[TaxonomyMapping]
+    technical_nuance: Optional[str]
+    weakness_ordinalities: List[WeaknessOrdinality]
+
+    @property
+    def cwe_id(self) -> str:
+        return f'CWE-{self.id}'
+
+    @property
+    def impact_scope(self) -> List[str]:
+        return sorted(set(itertools.chain.from_iterable(c.scope for c in self.common_consequences)))
+
+    @property
+    def confidentiality_impact(self) -> bool:
+        return self.has_confidentiality_impact()
+
+    @property
+    def integrity_impact(self) -> bool:
+        return self.has_integrity_impact()
+
+    @property
+    def availability_impact(self) -> bool:
+        return self.has_availability_impact()
+
+    def has_confidentiality_impact(self) -> bool:
+        return any(c.confidentiality_impact for c in self.common_consequences)
+
+    def has_integrity_impact(self) -> bool:
+        return any(c.integrity_impact for c in self.common_consequences)
+
+    def has_availability_impact(self) -> bool:
+        return any(c.availability_impact for c in self.common_consequences)
+
+    @property
+    def can_precede(self) -> List[str]:
+        return [r.cwe_id for r in self.related_weaknesses if r.is_can_precede_reference()]
+
+    @property
+    def child_of(self) -> List[str]:
+        return [r.cwe_id for r in self.related_weaknesses if r.is_child_of_reference()]
+
+    @property
+    def external_reference_ids(self) -> List[str]:
+        return [r.external_reference_id for r in self.references]
+
+    @property
+    def related_cwe_ids(self) -> List[str]:
+        return sorted({r.cwe_id for r in self.related_weaknesses})
+
+    @property
+    def related_cve_ids(self) -> List[str]:
+        return sorted({o.reference for o in self.observed_examples if o.is_cve_id()})
+
+
+@dataclass()
 class Grouping:
     id: str
     name: str
@@ -509,3 +448,64 @@ class View:
 
     def is_obsolete(self) -> bool:
         return self.status == OBSOLETE
+
+
+@dataclass()
+class WeaknessCatalog:
+    name: str
+    version: str
+    date: datetime.date
+    weaknesses: List[Weakness]
+    groupings: List[Grouping]
+    views: List[View]
+    external_references: List[ExternalReference]
+
+    def iter_weaknesses(
+            self,
+            weakness_ids: Optional[Iterable[str]] = None,
+            confidentiality_impact: Optional[bool] = None, 
+            integrity_impact: Optional[bool] = None, 
+            availability_impact: Optional[bool] = None) -> Iterator[Weakness]:
+
+        for w in self.weaknesses:
+            if weakness_ids is not None and f'CWE-{w.id}' not in weakness_ids:
+                continue
+
+            if confidentiality_impact is not None and confidentiality_impact != w.confidentiality_impact:
+                continue
+            
+            if integrity_impact is not None and integrity_impact != w.integrity_impact:
+                continue
+            
+            if availability_impact is not None and availability_impact != w.availability_impact:
+                continue
+
+            yield w
+
+    def iter_groupings(self) -> Iterator[Grouping]:
+        for g in self.groupings:
+            yield g
+
+    def iter_views(self) -> Iterator[View]:
+        for v in self.views:
+            yield v
+
+    def iter_external_references(self) -> Iterator[ExternalReference]:
+        for ref in self.external_references:
+            yield ref
+
+    def get_map_of_weaknesses_to_capec_techniques(self) -> dict:
+        m = {}
+        for w in self.weaknesses:
+            weakness_id = f'CWE-{w.id}'
+            technique_ids = [f'CAPEC-{t}' for t in w.related_attack_patterns]
+            m[weakness_id] = technique_ids
+        return m
+
+    def get_map_of_weaknesses_to_cve_vulnerabilities(self) -> dict:
+        m = {}
+        for w in self.weaknesses:
+            weakness_id = f'CWE-{w.id}'
+            cve_ids = [f'CVE-{cve}' for cve in w.related_cve_ids]
+            m[weakness_id] = cve_ids
+        return m
